@@ -1,0 +1,83 @@
+<h2>Gestión de Doctores</h2>
+
+<mat-card style="margin-bottom: 24px;">
+  <mat-card-header>
+    <mat-card-title>{{ editingId ? 'Editar Doctor' : 'Nuevo Doctor' }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content style="padding-top: 16px;">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" style="display:flex; gap:16px; flex-wrap:wrap;">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" placeholder="Dr. Juan Pérez">
+        <mat-error *ngIf="form.get('nombre')?.hasError('required')">Campo requerido</mat-error>
+        <mat-error *ngIf="form.get('nombre')?.hasError('minlength')">Mínimo 3 caracteres</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Especialidad</mat-label>
+        <input matInput formControlName="especialidad" placeholder="Cardiología">
+        <mat-error *ngIf="form.get('especialidad')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" placeholder="55551234">
+        <mat-error *ngIf="form.get('telefono')?.hasError('required')">Campo requerido</mat-error>
+        <mat-error *ngIf="form.get('telefono')?.hasError('pattern')">Solo dígitos (8-15)</mat-error>
+      </mat-form-field>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+          {{ editingId ? 'Actualizar' : 'Guardar' }}
+        </button>
+        <button mat-button type="button" (click)="resetForm()" *ngIf="editingId">Cancelar</button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Lista de Doctores</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <table mat-table [dataSource]="doctores" style="width:100%">
+
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let d">{{ d.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="especialidad">
+        <th mat-header-cell *matHeaderCellDef>Especialidad</th>
+        <td mat-cell *matCellDef="let d">{{ d.especialidad }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="telefono">
+        <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+        <td mat-cell *matCellDef="let d">{{ d.telefono }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let d">
+          <button mat-icon-button color="primary" (click)="edit(d)" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="delete(d.id)" matTooltip="Eliminar">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <p *ngIf="doctores.length === 0" style="text-align:center; color:gray; padding:16px;">
+      No hay doctores registrados
+    </p>
+  </mat-card-content>
+</mat-card>

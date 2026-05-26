@@ -1,0 +1,120 @@
+<h2>Gestión de Citas</h2>
+
+<mat-card style="margin-bottom: 24px;">
+  <mat-card-header>
+    <mat-card-title>Nueva Cita</mat-card-title>
+  </mat-card-header>
+  <mat-card-content style="padding-top: 16px;">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" style="display:flex; gap:16px; flex-wrap:wrap;">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Paciente</mat-label>
+        <input matInput formControlName="paciente" placeholder="Nombre del paciente">
+        <mat-error *ngIf="form.get('paciente')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha y hora</mat-label>
+        <input matInput formControlName="fecha" type="datetime-local">
+        <mat-error *ngIf="form.get('fecha')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo</mat-label>
+        <input matInput formControlName="motivo" placeholder="Descripción de la consulta">
+        <mat-error *ngIf="form.get('motivo')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Doctor</mat-label>
+        <mat-select formControlName="doctor_id">
+          <mat-option *ngFor="let doc of doctores" [value]="doc.id">
+            {{ doc.nombre }} — {{ doc.especialidad }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('doctor_id')?.hasError('required')">Seleccione un doctor</mat-error>
+      </mat-form-field>
+
+      <div style="display:flex; align-items:center;">
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+          Crear Cita
+        </button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<!-- Filtro por estado -->
+<mat-card style="margin-bottom: 24px;">
+  <mat-card-content style="padding-top: 16px; display:flex; align-items:center; gap:16px;">
+    <strong>Filtrar por estado:</strong>
+    <mat-form-field appearance="outline" style="width:200px; margin-bottom:-20px;">
+      <mat-label>Estado</mat-label>
+      <mat-select [(ngModel)]="filtroEstado" (selectionChange)="onFiltroChange()">
+        <mat-option value="">Todos</mat-option>
+        <mat-option *ngFor="let e of estados" [value]="e">{{ e }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-card-content>
+</mat-card>
+
+<!-- Tabla de citas -->
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Lista de Citas</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <table mat-table [dataSource]="citas" style="width:100%">
+
+      <ng-container matColumnDef="paciente">
+        <th mat-header-cell *matHeaderCellDef>Paciente</th>
+        <td mat-cell *matCellDef="let c">{{ c.paciente }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let c">{{ c.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="motivo">
+        <th mat-header-cell *matHeaderCellDef>Motivo</th>
+        <td mat-cell *matCellDef="let c">{{ c.motivo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="doctor">
+        <th mat-header-cell *matHeaderCellDef>Doctor</th>
+        <td mat-cell *matCellDef="let c">{{ c.doctor?.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-chip-set>
+            <mat-chip [color]="getEstadoColor(c.estado)" highlighted>{{ c.estado }}</mat-chip>
+          </mat-chip-set>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-select placeholder="Cambiar estado" style="width:130px; font-size:12px;"
+            (selectionChange)="cambiarEstado(c, $event.value)">
+            <mat-option *ngFor="let e of estados" [value]="e">{{ e }}</mat-option>
+          </mat-select>
+          <button mat-icon-button color="warn" (click)="delete(c.id)" matTooltip="Eliminar">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <p *ngIf="citas.length === 0" style="text-align:center; color:gray; padding:16px;">
+      No hay citas {{ filtroEstado ? 'con estado "' + filtroEstado + '"' : 'registradas' }}
+    </p>
+  </mat-card-content>
+</mat-card>
